@@ -32,7 +32,22 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
   properties: {
     minimumTlsVersion: 'TLS1_2'
     supportsHttpsTrafficOnly: true
-    allowBlobPublicAccess: false
+    allowBlobPublicAccess: true
+  }
+}
+resource blobService 'Microsoft.Storage/storageAccounts/blobServices@2023-05-01' = {
+  parent: storage
+  name: 'default'
+  properties: {
+    // Anonymous browser requests need a version that supports diagnostic append blobs.
+    defaultServiceVersion: '2023-11-03'
+  }
+}
+resource consoleLogs 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = {
+  parent: blobService
+  name: 'insights-logs-containerappconsolelogs'
+  properties: {
+    publicAccess: 'Container'
   }
 }
 resource files 'Microsoft.Storage/storageAccounts/fileServices@2023-05-01' = {
