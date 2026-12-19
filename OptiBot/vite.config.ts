@@ -3,9 +3,14 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {BACKEND_PORT, FRONTEND_PORT} from './config.ts';
 
 export default defineConfig(() => {
+  const proxy = {
+    '/api': {target: `http://127.0.0.1:${BACKEND_PORT}`, changeOrigin: true},
+  };
   return {
+    root: import.meta.dirname,
     plugins: [
       react(),
       tailwindcss(),
@@ -40,11 +45,21 @@ export default defineConfig(() => {
       },
     },
     server: {
+      host: '0.0.0.0',
+      port: FRONTEND_PORT,
+      strictPort: true,
+      proxy,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+    },
+    preview: {
+      host: '0.0.0.0',
+      port: FRONTEND_PORT,
+      strictPort: true,
+      proxy,
     },
   };
 });

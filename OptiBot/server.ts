@@ -1,15 +1,9 @@
-import { MODEL_NAME, OPTIBOT_FILE_SEARCH_STORE } from "./config.ts";
+import { MODEL_NAME, OPTIBOT_FILE_SEARCH_STORE, BACKEND_PORT } from "./config.ts";
 import { type CitationItem, normalizeCitationFromAnnotation, collectCitationsFromSteps } from "./citations.ts";
 import express, { type Request, type Response } from "express";
-import path from "path";
-import { fileURLToPath } from "url";
 import { GoogleGenAI } from "@google/genai";
 import { StreamState, StreamStateError } from "./stream-state.ts";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const PORT = Number(process.env.PORT) || 3000;
 const SYSTEM_INSTRUCTION = `You are OptiBot, the customer-support bot for OptiSigns.com.
 • Tone: helpful, factual, concise.
 • Only answer using the uploaded docs.
@@ -344,23 +338,11 @@ async function createApp() {
     }
   });
 
-  if (process.env.NODE_ENV !== "production") {
-    const { createServer: createViteServer } = await import("vite");
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: "spa",
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distDir = path.resolve(__dirname, "dist");
-    app.use(express.static(distDir));
-    app.get("*", (_req: Request, res: Response) => {
-      res.sendFile(path.join(distDir, "index.html"));
-    });
-  }
-
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`OptiBot server listening on http://localhost:${PORT}`);
+  await new Promise<void>((resolve, reject) => {
+    app.listen(BACKEND_PORT, "0.0.0.0", () => {
+      console.log(`OptiBot backend listening on http://localhost:${BACKEND_PORT}`);
+      resolve();
+    }).on("error", reject);
   });
 }
 

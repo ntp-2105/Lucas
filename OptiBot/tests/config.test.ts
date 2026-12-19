@@ -36,23 +36,24 @@ function fixture(local?: string, base?: string, injected: Record<string, string>
   }
 }
 
-test("injected environment wins; local precedes base and missing values fall through", () => {
+test("injected environment wins; local loads and legacy base values are ignored", () => {
   assert.deepEqual(fixture(
     "GEMINI_MODEL=local-model\nGEMINI_FILE_SEARCH_STORE=local-store\nTEST_LOCAL=local",
     "GEMINI_MODEL=base-model\nGEMINI_FILE_SEARCH_STORE=base-store\nTEST_LOCAL=base\nTEST_BASE=base",
     { GEMINI_MODEL: " injected-model " },
-  ), { MODEL_NAME: "injected-model", OPTIBOT_FILE_SEARCH_STORE: "local-store", local: "local", base: "base" });
+  ), { MODEL_NAME: "injected-model", OPTIBOT_FILE_SEARCH_STORE: "local-store", local: "local" });
 });
 
-test("base file loads when local is absent, relative to app root rather than cwd", () => {
-  assert.deepEqual(fixture(undefined, 'GEMINI_MODEL=" base-model "\nGEMINI_FILE_SEARCH_STORE=" base-store "'), {
-    MODEL_NAME: "base-model", OPTIBOT_FILE_SEARCH_STORE: "base-store",
+test("local file loads relative to app root rather than cwd", () => {
+  assert.deepEqual(fixture('GEMINI_MODEL=" local-model "\nGEMINI_FILE_SEARCH_STORE=" local-store "'), {
+    MODEL_NAME: "local-model", OPTIBOT_FILE_SEARCH_STORE: "local-store",
   });
 });
 
 test("missing files and blank values use exact legacy defaults without overriding injected blanks", () => {
   const defaults = { MODEL_NAME: "gemini-3.5-flash-lite", OPTIBOT_FILE_SEARCH_STORE: "fileSearchStores/optibot-knowledge-base-5nmkajl3r1g1" };
   assert.deepEqual(fixture(), defaults);
+  assert.deepEqual(fixture(undefined, "GEMINI_MODEL=base\nGEMINI_FILE_SEARCH_STORE=base"), defaults);
   assert.deepEqual(fixture("GEMINI_MODEL=local\nGEMINI_FILE_SEARCH_STORE=local", undefined, {
     GEMINI_MODEL: "  ", GEMINI_FILE_SEARCH_STORE: "",
   }), defaults);
@@ -62,5 +63,21 @@ test("missing files and blank values use exact legacy defaults without overridin
 test("loader accepts an isolated target and never overrides its existing values, including repeat loads", () => {
   assert.deepEqual(fixture("GEMINI_MODEL=local\nTEST_LOCAL=local", "TEST_BASE=base", {},
     "(() => { const env = { GEMINI_MODEL: 'injected' }; c.loadEnvironment(c.APP_ROOT, env); c.loadEnvironment(c.APP_ROOT, env); return env; })()"),
-  { GEMINI_MODEL: "injected", TEST_LOCAL: "local", TEST_BASE: "base" });
+  { GEMINI_MODEL: "injected", TEST_LOCAL: "local" });
+});
+
+test("ports default independently and support file overrides while ignoring PORT", () => {
+  const expression = "({ frontend: c.FRONTEND_PORT, backend: c.BACKEND_PORT })";
+  assert.deepEqual(fixture(undefined, undefined, {}, expression), { frontend: 3000, backend: 3100 });
+  assert.deepEqual(fixture("FRONTEND_PORT=4000\nBACKEND_PORT=4100", undefined, {}, expression), { frontend: 4000, backend: 4100 });
+  assert.deepEqual(fixture("FRONTEND_PORT=4200", "FRONTEND_PORT=4000\nBACKEND_PORT=4100", { BACKEND_PORT: "4300" }, expression), { frontend: 4200, backend: 4300 });
+  assert.deepEqual(fixture("PORT=4400", undefined, {}, expression), { frontend: 3000, backend: 3100 });
+  assert.deepEqual(fixture("PORT=4400\nBACKEND_PORT=4500", undefined, {}, expression), { frontend: 3000, backend: 4500 });
+});
+
+test("port validation rejects invalid values and defaults blank values", () => {
+  assert.equal(fixture(undefined, undefined, {}, "c.getConfiguration({ FRONTEND_PORT: ' ', BACKEND_PORT: '' }).BACKEND_PORT"), 3100);
+  for (const value of ["0", "65536", "3.5", "abc"]) {
+    assert.equal(fixture(undefined, undefined, {}, `(() => { try { c.getConfiguration({ FRONTEND_PORT: ${JSON.stringify(value)} }); return false; } catch { return true; } })()`), true);
+  }
 });

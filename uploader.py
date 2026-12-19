@@ -58,7 +58,7 @@ def detach(client, document_name):
 def load_settings():
     """Prefer environment credentials; fall back to the optional dotenv file."""
     from dotenv import dotenv_values
-    settings = dotenv_values(os.environ.get("ENV_FILE", ".env"), interpolate=False)
+    settings = dotenv_values(os.environ.get("ENV_FILE", ".env.local"), interpolate=False)
     key_names = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "API_KEY")
     key = next((os.environ[name] for name in key_names if os.environ.get(name)), None)
     if not key:
@@ -92,7 +92,7 @@ def run(articles=Path("data/articles"), state_path=Path("data/gemini_upload_stat
     if client is None:
         from google import genai
         if not key:
-            raise ValueError("Set GEMINI_API_KEY, GOOGLE_API_KEY or API_KEY in environment or .env")
+            raise ValueError("Set GEMINI_API_KEY, GOOGLE_API_KEY or API_KEY in environment or .env.local")
         client = genai.Client(api_key=key)
     if not state.get("store"):
         state["store"] = configured_store or client.file_search_stores.create(config={"display_name": "OptiBot knowledge base"}).name
