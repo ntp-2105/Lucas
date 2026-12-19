@@ -106,6 +106,10 @@ For example, a 1,000-word article has an estimated 3 chunks. Logs and `data/last
 
 ## Link to daily job logs
 
+The deployed Azure Container Apps job `optibot-ingestion` is scheduled to start **daily at 11:00 UTC (18:00 Bangkok time, UTC+7)**. Its current cron expression is `0 11 * * *`. This is the scheduled start time; completion time depends on scraping and uploading.
+
+The deployment script defaults to `0 23 * * *` (23:00 UTC / 06:00 Bangkok time the next day); the current deployment overrides this with `CRON_EXPRESSION='0 11 * * *'`.
+
 [View logs for the latest execution](https://optibotxpyxffltyuitw.blob.core.windows.net/insights-logs-containerappconsolelogs/resourceId=/SUBSCRIPTIONS/13C0709C-B27D-4AC4-ADEB-1654663CDADF/RESOURCEGROUPS/RG-OPTIBOT/PROVIDERS/MICROSOFT.APP/MANAGEDENVIRONMENTS/OPTIBOT-ENV/y=2026/m=12/d=19/h=12/m=00/PT1H.json)
 
 [Local copy of the latest execution logs](evidences/PT1H.json)

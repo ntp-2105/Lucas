@@ -33,7 +33,7 @@ temp_dir="$(mktemp -d)"
 trap 'rm -rf -- "$temp_dir"' EXIT
 export DOCKER_CONFIG="$temp_dir/docker"
 mkdir -p "$DOCKER_CONFIG"
-export OPTIBOT_IMAGE_TAG="20261219081630"
+export OPTIBOT_IMAGE_TAG="$(date -u +%Y%m%d%H%M%S)"
 # Generate parameters for a fresh deployment.
 "$python_bin" - "$temp_dir" <<'PY'
 import json, os, sys
