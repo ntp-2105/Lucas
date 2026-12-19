@@ -1,0 +1,6 @@
+{
+  "name": "OptiBot — OptiSigns Support Assistant",
+  "description": "AI support assistant for OptiSigns powered by Gemini File Search documentation retrieval with inline source citations and multi-turn conversation history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
