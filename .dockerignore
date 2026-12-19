@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!.dockerignore
+!requirements.txt
+!main.py
+!scraper.py
+!uploader.py
+!deploy/
+!deploy/azure/
+!deploy/azure/Dockerfile
